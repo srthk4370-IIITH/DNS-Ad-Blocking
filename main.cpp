@@ -20,7 +20,7 @@ int main()
     serveraddr.sin_family = AF_INET;
     serveraddr.sin_port = htons(PORT);
     //serveraddr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);//INADDR_ANY;
-    inet_pton(AF_INET, "10.45.144.16", &serveraddr.sin_addr);
+    inet_pton(AF_INET, "127.0.0.2", &serveraddr.sin_addr);
     if(bind(sockfd, (sockaddr*)&serveraddr, sizeof(serveraddr)) < 0 )
     {
         perror("Couldn't bind");

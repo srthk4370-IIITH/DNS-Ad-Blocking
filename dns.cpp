@@ -1,6 +1,7 @@
 #include <bits/stdc++.h>
 #include "dns.h"
 #include "upstream.h"
+#include "blocklist.h"
 using namespace std;
 
 int parse(uint8_t *buf, int n, uint8_t *ans)
@@ -60,7 +61,12 @@ int parse(uint8_t *buf, int n, uint8_t *ans)
     pointer += 2;
     p.qclass = (buf[pointer] << 8) | buf[pointer+1];
     print_dns(p);
-    //build_reply(p, buf, pointer+2, ans);
+    if(blocklist.find(p.name) != blocklist.end())
+    {
+        cout << "HIT";
+        return build_reply(p, buf, pointer+2, ans);
+    }
+    cout << "MISS";
     return upstream(buf, n, ans);
 }
 
@@ -98,32 +104,51 @@ void print_dns(packet p)
          << " | QCLASS: " << p.qclass << "\n";
 }
 
-void build_reply(packet p, uint8_t *buf, int n, uint8_t *ans)
+int build_reply(packet p, uint8_t *buf, int n, uint8_t *ans)
 {
     for(int x=0; x<n; x++)
     {
         ans[x] = buf[x];
     }
-    ans[2] = ans[2] ^ 0x80;
-    ans[3] = ans[3] | 0x80;
-    ans[7] = ans[7] | 0x01;
-    ans[10] &= 0x00;
-    ans[11] &= 0x00;
+    ans[2] = 0x80 | (buf[2] & 0x01);
+    ans[3] = 0x80;
+    ans[6] = 0x00;
+    ans[7] = 0x00;
+    ans[8] = 0x00;
+    ans[9] = 0x00;
+    ans[10] = 0x00;
+    ans[11] = 0x00;
+
+    int rdlen = 0;
+    if(p.qtype == 1)
+    {
+        rdlen = 4;
+    }
+    else if(p.qtype == 28)
+    {
+        rdlen = 16;
+    }
+    else
+    {
+        return n;
+    }
+
+    ans[7] = 0x01;
     ans[n] = 0xC0;
     ans[n+1] = 0x0C;
     ans[n+2] = static_cast<uint8_t>(p.qtype >> 8);
     ans[n+3] = static_cast<uint8_t>(p.qtype);
     ans[n+4] = static_cast<uint8_t>(p.qclass >> 8);
     ans[n+5] = static_cast<uint8_t>(p.qclass);
-    for(int x=6; x<9; x++)
-    {
-        ans[n+x] = 0x00;
-    }
+    ans[n+6] = 0x00;
+    ans[n+7] = 0x00;
+    ans[n+8] = 0x00;
     ans[n+9] = 0x3C;
-    ans[n+10] = 0x00;
-    ans[n+11] = 0x04;
-    for(int x=12; x<16; x++)
+    ans[n+10] = static_cast<uint8_t>(rdlen >> 8);
+    ans[n+11] = static_cast<uint8_t>(rdlen);
+    for(int x=0; x<rdlen; x++)
     {
-        ans[n+x] = n-11;
+        ans[n+12+x] = 0x00;
     }
+    return n+12+rdlen;
 }

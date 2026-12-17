@@ -21,6 +21,6 @@ typedef struct packet
 
 int parse(uint8_t *buf, int n, uint8_t *ans);
 void print_dns(packet p);
-void build_reply(packet p, uint8_t *buf, int n, uint8_t *ans);
+int build_reply(packet p, uint8_t *buf, int n, uint8_t *ans);
 
 #endif
