@@ -13,11 +13,6 @@ int upstream(uint8_t *buf, int n, uint8_t *ans)
         perror("Socket");
         return -1;
     }
-    struct sockaddr_in serveraddr{};
-    serveraddr.sin_family = AF_INET;
-    serveraddr.sin_port = htons(8080);
-    serveraddr.sin_addr.s_addr = INADDR_ANY;
-    
     struct sockaddr_in dest{};
     dest.sin_family = AF_INET;
     dest.sin_port = htons(53);
